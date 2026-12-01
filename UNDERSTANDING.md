@@ -6,7 +6,7 @@ The corpus contains 20 Persian documents in PDF, Word, Excel, and plain-text for
 ## Data to Extract
 **Organisations:** Name, registration number, industry code (when available), national identifier, and stock symbol.
 
-**People:** Full name, national ID, position, appointment date (meeting resolution date), represented organisation, and indicators showing whether they hold executive positions in more than one or more than three companies.
+**People:** Full name, national ID, position, appointment date (meeting resolution date), the organisation they represent, the company in which they hold the position, and indicators showing whether they hold executive positions in more than one or more than three companies.
 
 These fields support identifying organisations and individuals and discovering relationships between companies, representatives, board members, shareholders, and auditors. Newspaper names should only be retained when explicitly designated as the official publication reference.
 
