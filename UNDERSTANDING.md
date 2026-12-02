@@ -4,7 +4,7 @@
 The corpus contains 20 Persian documents in PDF, Word, Excel, and plain-text formats. The documents cover corporate disclosures and official gazette notices, including board appointments, CEO changes, capital increases, shareholder meetings, auditor appointments, and securities-related announcements. Their layouts vary between structured tables and unstructured text. One Excel document contains primarily numerical financial statements, such as assets, liabilities, and shareholders' equity.
 
 ## Data to Extract
-Organisations: Name, registration number, industry code (when available), national identifier, stock symbol, and shareholder organisations (companies that hold shares in the organisation).
+**Organisations:** Name, registration number, industry code (when available), national identifier, stock symbol, and shareholder organisations (companies that hold shares in the organisation).
 
 **People:** Full name, national ID, position, appointment date (meeting resolution date), the organisation they represent, the company in which they hold the position, and indicators showing whether they hold executive positions in more than one companies.
 
