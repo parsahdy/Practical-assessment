@@ -75,18 +75,18 @@ _WORD = r"[^\W\d_]+(?!\w)"
 
 _PERSON = re.compile(r"(?<!\w)(?:آقای|اقای|خانم)(?!\w)")
 _NAME_END = (
-    r"$|[^\w\s]|\d|(?:(?:به|با|دارای|دارنده|فرزند|بسمت|بعنوان|را|که|از|جهت|برای|تا"
+    r"$|[^\w\s]|\d|(?:(?:به|با|دارای|دارنده|فرزند|به سمت|بعنوان|را|که|از|جهت|برای|تا"
     r"|و\s+(?:آقای|اقای|خانم)|کد\s*ملی|شماره\s*ملی)(?!\w))"
 )
 _NAME = re.compile(rf"\s*:?\s*(?P<v>{_WORD}(?:\s+{_WORD}){{0,5}}?)\s*(?={_NAME_END})")
 
-_ROLE_START = r"(?:رئیس|رییس|نایب|نائب|مدیر\s*عامل|مدیر|عضو|قائم|بازرس|منشی|سرپرست|معاون)"
+_ROLE_START = r"(?:رئیس|رییس|نایب|نائب|مدیر\s*عامل|مدیر|عضو|قائم|حسابرس|بازرس|منشی|سرپرست|معاون)"
 _ROLE_NEXT = (
     r"(?:رئیس|رییس|نایب|نائب|مدیر\s*عامل|مدیره|مدیر|عامل|عضو|اصلی|علی\s*البدل"
-    r"|هیئت|هیات|قائم|مقام|بازرس|منشی|سرپرست|معاون)"
+    r"|هیئت|هیات|قائم|مقام|حسابرس|بازرس|منشی|سرپرست|معاون)"
 )
 _ROLE = rf"(?P<v>{_ROLE_START}(?!\w)(?:\s+(?:و\s+)?{_ROLE_NEXT}(?!\w))*)"
-_ROLE_AFTER_MARKER = re.compile(rf"(?:به\s*سمت|بسمت|به\s*عنوان|بعنوان)\s+{_ROLE}")
+_ROLE_AFTER_MARKER = re.compile(rf"(?:به\s*سمت|به سمت|به\s*عنوان|بعنوان)\s+{_ROLE}")
 _ANY_ROLE = re.compile(rf"(?<!\w){_ROLE}")
 
 _PERSON_ID = re.compile(r"(?:کد|شماره)\s*ملی\s*:?\s*(?P<v>(?<!\d)\d{10}(?!\d))")
@@ -100,14 +100,14 @@ _ORG_END = (
 )
 _NOT_NAME = r"سهامی|مذکور|فوق|مزبور|های|ها|خود|مادر|با|در|به|از|و"
 _ORG = re.compile(
-    rf"(?<!\w)(?P<v>(?:شرکت|موسسه|بانک|سازمان|هلدینگ)(?!\w)"
+    rf"(?<!\w)(?P<v>(?:شرکت|موسسه|صندوق|بانک|سازمان|هلدینگ)(?!\w)"
     rf"(?! *(?:{_NOT_NAME})(?!\w))(?: +{_WORD}){{1,8}}?)\s*(?={_ORG_END})"
 )
 _REPRESENTED = re.compile(
-    rf"(?:نمایندگی|نیابت)(?:\s+از)?(?:\s+طرف)?\s+"
+    rf"(?:نمایندگی|نماینده|نیابت)(?:\s+از)?(?:\s+طرف)?\s+"
     rf"(?P<v>{_WORD}(?:\s+{_WORD}){{0,7}}?)\s*(?={_ORG_END})"
 )
-_REPRESENTS_BEFORE = re.compile(r"(?:نمایندگی|نیابت)(?:\s+از)?\s*$")
+_REPRESENTS_BEFORE = re.compile(r"(?:نمایندگی|نماینده|نیابت)(?:\s+از)?\s*$")
 
 _ORG_DETAILS = {
     "registration_number": re.compile(
@@ -295,7 +295,7 @@ def _column_field(header: str) -> str | None:
     """Map a header (normalized, without whitespace) to a field. Order matters."""
     if not header or len(header) > 60:
         return None
-    if "بیشاز" in header:
+    if "بیش از" in header:
         if "3" in header or "سه" in header:
             return "over_three_companies_non_executive"
         return "multi_company_executive"
@@ -311,24 +311,24 @@ def _column_field(header: str) -> str | None:
         return "member_id"
     if "کدملی" in header or "شمارهملی" in header:
         return "national_id"
-    if "شناسهملی" in header:
+    if "شناسه ملی" in header:
         return "org_national_id"
-    if "شمارهثبت" in header:
+    if "شماره ثبت" in header:
         return "registration_number"
     old = "قدیم" in header or "قبلی" in header
     if "نماینده" in header:
         return "previous_representative" if old else "representative"
     if "عضو" in header and "نام" in header:
         return "old_member" if old else "member"
-    if header == "نام" or "نامونامخانوادگی" in header:
+    if header == "نام" or "نام و نامخانوادگی" in header:
         return "name"
-    if header in {"شرکت", "نامشرکت", "سازمان", "نامسازمان"}:
+    if header in {"شرکت", "نام شرکت", "سازمان", "نام سازمان"}:
         return "organization"
     if "کدصنعت" in header:
         return "industry_code"
     if header.startswith("نماد"):
         return "stock_symbol"
-    if "تاریخ" in header and ("جلسه" in header or "انتصاب" in header):
+    if "تاریخ" in header and ("جلسه" in header or "انتساب" in header):
         return "appointment_date"
     if header.startswith("سمت"):
         return "role"
