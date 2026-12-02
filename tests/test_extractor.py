@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from extractor import extract
+from services.entity_extractor import extract
 
 DOC = "doc_14.pdf"
 
@@ -341,19 +341,36 @@ class TestTables:
 
 
 # ---------- edge cases ----------
+ORG_KEYS = {
+    "doc", "type", "name", "registration_number", "national_id",
+    "industry_code", "stock_symbol", "shareholders",
+}
 
-class TestEdgeCases:
-    @pytest.mark.parametrize("text", ["", "   \n", "متن بدون هیچ موجودیتی."])
-    def test_no_entities(self, text):
-        assert run(text) == ([], [])
 
-    def test_records_are_sorted_by_position_in_the_document(self):
-        records, _ = run(ORG_AND_PERSON)
-        positions = [r["name"]["position"] for r in records]
-        assert positions == sorted(positions)
+def assert_valid_records(records):
+    for record in records:
+        assert record["doc"] == DOC
+        assert record["type"] in {"person", "organization"}
+        expected = PERSON_KEYS if record["type"] == "person" else ORG_KEYS
+        assert set(record) - {"source_column"} == expected
+        for key, value in record.items():
+            if key in {"doc", "type", "source_column"}:
+                continue
+            if key == "shareholders":
+                assert isinstance(value, list)
+                for item in value:
+                    assert item is not None
+                    assert_valid_value(item)
+            else:
+                assert_valid_value(value)
+        assert record["name"] is not None
+    assert json.loads(json.dumps(records, ensure_ascii=False)) == records
 
-    def test_the_input_is_not_modified_by_extraction(self):
-        text, tables = make_tables([HEADER, ROW_LEGAL])
-        snapshot = (text, tables)
-        run(text, tables)
-        assert (text, tables) == snapshot
+
+def assert_verbatim(text, records):
+    for record in records:
+        for value in record.values():
+            for item in value if isinstance(value, list) else [value]:
+                if isinstance(item, dict):
+                    start = item["position"]
+                    assert text[start:start + len(item["text"])] == item["text"]

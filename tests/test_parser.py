@@ -3,7 +3,7 @@ import hashlib
 
 import pytest
 
-from parser import ParseError, ParsedDocument, discover_files, parse_file, parse_folder
+from services.document_parser import ParseError, ParsedDocument, discover_files, parse_file, parse_folder
 
 PERSIAN = "مدیرعامل: علی رضایی\nکد ملی: 0012345678"
 
