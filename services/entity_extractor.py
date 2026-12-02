@@ -6,6 +6,7 @@ sliced from the ORIGINAL text, so text[position:position+len] == value.
 import re
 import unicodedata
 from collections.abc import Sequence
+from dataclasses import dataclass
 
 Span = tuple[int, int]
 Row = Sequence[Span]
@@ -63,6 +64,11 @@ def _first(view: View, pattern: re.Pattern, start: int, end: int) -> dict | None
     return view.value(*match.span("v")) if match else None
 
 
+def _key(value: dict) -> str:
+    """Comparison key of a value: normalized, single-spaced."""
+    return " ".join(View(value["text"]).text.split())
+
+
 # ---------- patterns (written for normalized text) ----------
 
 _WORD = r"[^\W\d_]+(?!\w)"
@@ -74,9 +80,9 @@ _NAME_END = (
 )
 _NAME = re.compile(rf"\s*:?\s*(?P<v>{_WORD}(?:\s+{_WORD}){{0,5}}?)\s*(?={_NAME_END})")
 
-_ROLE_START = r"(?:رئیس|رییس|نایب|نائب|مدیر\s*عامل|مدیر|عضو|قائم|حسابرس|بازرس|منشی|سرپرست|معاون)"
+_ROLE_START = r"(?:رئیس|رییس|نایب|نائب|مدیر\s*عامل|مدیر|عضو|قائم|بازرس|منشی|سرپرست|معاون)"
 _ROLE_NEXT = (
-    r"(?:رئیس|رییس|نایب|نائب|مدیر\s*عامل|مدیره|مدیر|عامل|عضو|حسابرس|اصلی|علی\s*البدل"
+    r"(?:رئیس|رییس|نایب|نائب|مدیر\s*عامل|مدیره|مدیر|عامل|عضو|اصلی|علی\s*البدل"
     r"|هیئت|هیات|قائم|مقام|بازرس|منشی|سرپرست|معاون)"
 )
 _ROLE = rf"(?P<v>{_ROLE_START}(?!\w)(?:\s+(?:و\s+)?{_ROLE_NEXT}(?!\w))*)"
@@ -88,7 +94,8 @@ _PERSON_ID = re.compile(r"(?:کد|شماره)\s*ملی\s*:?\s*(?P<v>(?<!\d)\d{10
 _ORG_END = (
     r"$|\n|[^\w\s]|\d|(?:(?:شرکت\s+(?:سهامی|با)"
     r"|و\s+(?:شرکت|موسسه|شناسه|شماره|آقای|اقای|خانم)"
-    r"|سهامی|به|با|در|از|که|را|می|است|مورخ|شماره|شناسه|نماد|ثبت|آقای|اقای|خانم"
+    r"|سهامی|سهامدار|سهامداران|سهام|دارای|دارنده|مالک|صاحب|عبارتند|عبارت|شامل"
+    r"|به|با|در|از|که|را|می|است|مورخ|شماره|شناسه|نماد|ثبت|آقای|اقای|خانم"
     r"|گردید|اعلام|برای|جهت|تا)(?!\w))"
 )
 _NOT_NAME = r"سهامی|مذکور|فوق|مزبور|های|ها|خود|مادر|با|در|به|از|و"
@@ -97,10 +104,10 @@ _ORG = re.compile(
     rf"(?! *(?:{_NOT_NAME})(?!\w))(?: +{_WORD}){{1,8}}?)\s*(?={_ORG_END})"
 )
 _REPRESENTED = re.compile(
-    rf"(?:نمایندگی|نماینده|نیابت)(?:\s+از)?(?:\s+طرف)?\s+"
+    rf"(?:نمایندگی|نیابت)(?:\s+از)?(?:\s+طرف)?\s+"
     rf"(?P<v>{_WORD}(?:\s+{_WORD}){{0,7}}?)\s*(?={_ORG_END})"
 )
-_REPRESENTS_BEFORE = re.compile(r"(?:نمایندگی|نماینده|نیابت)(?:\s+از)?\s*$")
+_REPRESENTS_BEFORE = re.compile(r"(?:نمایندگی|نیابت)(?:\s+از)?\s*$")
 
 _ORG_DETAILS = {
     "registration_number": re.compile(
@@ -110,6 +117,25 @@ _ORG_DETAILS = {
     "industry_code": re.compile(r"کد\s*(?:صنعت|آیسیک|ISIC)\s*:?\s*(?P<v>\d+)"),
     "stock_symbol": re.compile(r"نماد\s*:\s*(?P<v>\w+)"),
 }
+
+# Shareholder relations in running text.
+# Rule 1: "<A> دارای ۲۰ درصد از سهام <B>"  ->  A is a shareholder of B.
+_HOLDS = re.compile(
+    r"\s*(?:که\s+)?(?:دارای|دارنده|مالک|صاحب)\s+(?:[\d.,/٪%]+\s*)?"
+    r"(?:درصد\s+)?(?:از\s+)?(?:کل\s+)?سهام\s*"
+)
+# Rule 2: "سهامداران <B> عبارتند از: <A1>، <A2> و <A3>"
+_LIST_HEAD = re.compile(r"سهامداران(?:\s+عمده)?\s*")
+_LIST_INTRO = re.compile(
+    r"\s*(?:(?:عبارتند|عبارت\s+است)\s+از"
+    r"|به\s+شرح(?:\s+(?:ذیل|زیر))?(?:\s+می\s*باشد)?|شامل)?\s*:?\s*"
+)
+_LIST_GAP = re.compile(r"(?:[\s()،,؛;:•*\-–%٪]|\d+(?:[.,/]\d+)*|درصد|و(?!\w))*")
+
+_LEGAL_PREFIX = re.compile(
+    r"(?:شرکت|موسسه|بانک|سازمان|هلدینگ|صندوق|گروه|بنیاد|سرمایه\s*گذاری|توسعه"
+    r"|کارگزاری|بیمه|تعاونی|مجتمع)(?!\w)"
+)
 
 _DATE = (
     r"(?P<v>(?<!\d)(?:1[34]\d{2}\s*/\s*\d{1,2}\s*/\s*\d{1,2}"
@@ -144,10 +170,31 @@ def _person(doc: str, **values) -> dict:
 
 def _organization(doc: str, **values) -> dict:
     fields = {field: values.get(field) for field in _ORG_FIELDS}
-    return {"doc": doc, "type": "organization", **fields}
+    # Companies that hold shares in this organization: a list of values
+    shareholders = list(values.get("shareholders") or [])
+    return {"doc": doc, "type": "organization", **fields, "shareholders": shareholders}
+
+
+def _add_shareholder(record: dict, holder: dict) -> None:
+    """Add a shareholder name once (compared on the normalized text)."""
+    key = _key(holder)
+    if all(_key(item) != key for item in record["shareholders"]):
+        record["shareholders"].append(holder)
 
 
 # ---------- running text ----------
+
+@dataclass(eq=False)
+class Mention:
+    """One organization found in running text."""
+
+    record: dict
+    primary: bool      # the company the document is about
+    represented: bool  # named only as "represented by ..."
+    view: View
+    start: int         # normalized offsets of the name
+    end: int
+
 
 def _with_windows(matches: list, length: int, size: int):
     """Each mention owns the text up to the next mention (at most `size`)."""
@@ -157,7 +204,6 @@ def _with_windows(matches: list, length: int, size: int):
 
 
 def _prose_organizations(doc: str, view: View):
-    """Yield (is_primary, is_represented, record)."""
     matches = list(_ORG.finditer(view.text))
     for match, end in _with_windows(matches, len(view.text), 250):
         name = view.value(*match.span("v"))
@@ -171,20 +217,56 @@ def _prose_organizations(doc: str, view: View):
             view.text, max(0, match.start() - 30), match.start()
         ))
         primary = not represented and any(details.values())
-        yield primary, represented, _organization(doc, name=name, **details)
+        record = _organization(doc, name=name, **details)
+        yield Mention(record, primary, represented, view, *match.span("v"))
 
 
-def _main_organization(organizations: list, position: int) -> dict | None:
+def _prose_shareholders(view: View, mentions: list[Mention]) -> None:
+    """Fill the `shareholders` of organizations from sentences and lists."""
+    # Rule 1: "<A> holds N% of the shares of <B>"
+    for first, second in zip(mentions, mentions[1:]):
+        if first.end <= second.start and _HOLDS.fullmatch(
+            view.text, first.end, second.start
+        ):
+            _add_shareholder(second.record, first.record["name"])
+
+    # Rule 2: "shareholders of <B> are: <A1>, <A2> and <A3>"
+    by_start = {mention.start: i for i, mention in enumerate(mentions)}
+    for head in _LIST_HEAD.finditer(view.text):
+        index = by_start.get(head.end())
+        if index is None:
+            continue
+        target = mentions[index]
+        position = _LIST_INTRO.match(view.text, target.end).end()
+        for member in mentions[index + 1:]:
+            if member.start < position or not _LIST_GAP.fullmatch(
+                view.text, position, member.start
+            ):
+                break
+            _add_shareholder(target.record, member.record["name"])
+            position = member.end
+
+
+def _main_organization(mentions: list[Mention], position: int) -> dict | None:
     """The company in which a person mentioned at `position` holds the role."""
-    primary = [r["name"] for is_primary, _, r in organizations if is_primary]
+    primary = [m.record["name"] for m in mentions if m.primary]
     if primary:
         before = [n for n in primary if n["position"] <= position]
         return before[-1] if before else primary[0]
-    others = [r["name"] for _, represented, r in organizations if not represented]
+    others = [m.record["name"] for m in mentions if not m.represented]
     return others[0] if others else None
 
 
-def _prose_people(doc: str, view: View, organizations: list,
+def _subject_record(mentions: list[Mention], position: int) -> dict | None:
+    """The organization record a table at `position` most likely talks about."""
+    candidates = [m.record for m in mentions if not m.represented]
+    before = [r for r in candidates if r["name"]["position"] < position]
+    if before:
+        return before[-1]
+    return candidates[0] if candidates else None
+
+
+def _prose_people(doc: str, view: View, mentions: list[Mention],
                   date: dict | None, unresolved: list):
     anchors = list(_PERSON.finditer(view.text))
     for anchor, end in _with_windows(anchors, len(view.text), 300):
@@ -202,7 +284,7 @@ def _prose_people(doc: str, view: View, organizations: list,
             role=(_first(view, _ROLE_AFTER_MARKER, after, end)
                   or _first(view, _ANY_ROLE, after, end)),
             appointment_date=date,
-            organization=_main_organization(organizations, name["position"]),
+            organization=_main_organization(mentions, name["position"]),
             represented_organization=_first(view, _REPRESENTED, after, end),
         )
 
@@ -217,13 +299,21 @@ def _column_field(header: str) -> str | None:
         if "3" in header or "سه" in header:
             return "over_three_companies_non_executive"
         return "multi_company_executive"
+    if "سهامدار" in header and not any(
+        word in header for word in ("ملی", "ثبت", "درصد", "تعداد", "کد")
+    ):
+        return "shareholder"
+    if "سهام" in header and "تعداد" in header:
+        return "share_count"
+    if "درصد" in header and ("سهام" in header or "مالکیت" in header):
+        return "share_percent"
     if "ملی" in header and "ثبت" in header:
         return "member_id"
     if "کدملی" in header or "شمارهملی" in header:
         return "national_id"
-    if "شناسه ملی" in header:
+    if "شناسهملی" in header:
         return "org_national_id"
-    if "شماره ثبت" in header:
+    if "شمارهثبت" in header:
         return "registration_number"
     old = "قدیم" in header or "قبلی" in header
     if "نماینده" in header:
@@ -234,7 +324,7 @@ def _column_field(header: str) -> str | None:
         return "name"
     if header in {"شرکت", "نامشرکت", "سازمان", "نامسازمان"}:
         return "organization"
-    if "کد صنعت" in header:
+    if "کدصنعت" in header:
         return "industry_code"
     if header.startswith("نماد"):
         return "stock_symbol"
@@ -304,7 +394,7 @@ def _as_name(value: dict | None, digits_allowed: bool = False) -> dict | None:
 
 
 def _table_records(doc: str, text: str, columns: dict, rows: Sequence[Row],
-                   organizations: list, date: dict | None):
+                   mentions: list[Mention], date: dict | None):
     for row in rows:
         if _find_header(text, [row]):
             continue  # repeated header
@@ -343,7 +433,7 @@ def _table_records(doc: str, text: str, columns: dict, rows: Sequence[Row],
                 industry_code=number("industry_code"),
                 stock_symbol=get("stock_symbol"),
             )
-        employer = organization or _main_organization(organizations, row[0][0])
+        employer = organization or _main_organization(mentions, row[0][0])
 
         # priority order: the first valid one owns the row's id, role and flags
         candidates = [
@@ -377,6 +467,78 @@ def _table_records(doc: str, text: str, columns: dict, rows: Sequence[Row],
             yield record
 
 
+def _holder_kind(name: dict, ident: dict | None) -> str:
+    """legal (a company), person, or unknown."""
+    length = len(ident["text"]) if ident else 0
+    if length == 11 or _LEGAL_PREFIX.match(View(name["text"]).text):
+        return "legal"  # legal entities have an 11-digit national ID
+    return "person" if length == 10 else "unknown"
+
+
+def _shareholder_table(doc: str, text: str, columns: dict, rows: Sequence[Row],
+                       mentions: list[Mention], region_start: int,
+                       unresolved: list) -> list[dict]:
+    """A table listing the shareholders of a company.
+
+    The company is the table's own "company" column when it has one, otherwise
+    the organization named closest before the table. Only legal entities are
+    kept; people are skipped, and rows that cannot be classified are reported.
+    """
+    created: list[dict] = []
+    targets: dict[str, dict] = {}
+    subject: dict | None = None
+    looked_up = False
+
+    for row in rows:
+        if _find_header(text, [row]):
+            continue  # repeated header
+
+        holder = _as_name(_cell(text, row, columns, "shareholder"), digits_allowed=True)
+        if holder is None:
+            continue
+        ident = (
+            _number(text, row, columns, "org_national_id")
+            or _number(text, row, columns, "national_id")
+            or _number(text, row, columns, "member_id")
+        )
+        kind = _holder_kind(holder, ident)
+        if kind == "person":
+            continue
+        if kind == "unknown":
+            unresolved.append(
+                {"doc": doc, "reason": "shareholder_type_unknown", "snippet": holder}
+            )
+            continue
+
+        company = _as_name(_cell(text, row, columns, "organization"), digits_allowed=True)
+        if company:
+            target = targets.get(_key(company))
+            if target is None:
+                target = _organization(doc, name=company)
+                targets[_key(company)] = target
+                created.append(target)
+        else:
+            if not looked_up:
+                subject = _subject_record(mentions, region_start)
+                looked_up = True
+            if subject is None:
+                unresolved.append({
+                    "doc": doc, "reason": "shareholder_table_without_company",
+                    "snippet": holder,
+                })
+                continue
+            target = subject
+
+        _add_shareholder(target, holder)
+        created.append(_organization(
+            doc,
+            name=holder,
+            national_id=ident if ident and len(ident["text"]) == 11 else None,
+            registration_number=_number(text, row, columns, "registration_number"),
+        ))
+    return created
+
+
 # ---------- public entry point ----------
 
 def _prose_segments(length: int, regions: list[Span]):
@@ -398,9 +560,12 @@ def extract(doc: str, text: str,
         for start, end in _prose_segments(len(text), [p[0] for p in plans])
     ]
 
-    organizations = [
-        item for view in views for item in _prose_organizations(doc, view)
+    mentions = [
+        mention for view in views for mention in _prose_organizations(doc, view)
     ]
+    for view in views:
+        _prose_shareholders(view, [m for m in mentions if m.view is view])
+
     dates = (
         _first(view, pattern, 0, len(view.text))
         for pattern in _MEETING_DATES
@@ -408,12 +573,17 @@ def extract(doc: str, text: str,
     )
     date = next((d for d in dates if d), None)
 
-    records = [record for _, _, record in organizations]
+    records = [mention.record for mention in mentions]
     unresolved: list[dict] = []
     for view in views:
-        records.extend(_prose_people(doc, view, organizations, date, unresolved))
-    for _, columns, rows in plans:
-        records.extend(_table_records(doc, text, columns, rows, organizations, date))
+        records.extend(_prose_people(doc, view, mentions, date, unresolved))
+    for region, columns, rows in plans:
+        if "shareholder" in columns:
+            records.extend(_shareholder_table(
+                doc, text, columns, rows, mentions, region[0], unresolved
+            ))
+        else:
+            records.extend(_table_records(doc, text, columns, rows, mentions, date))
 
     records.sort(key=lambda r: (r["name"]["position"], r["type"]))
     return records, unresolved
