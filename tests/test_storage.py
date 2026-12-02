@@ -4,6 +4,7 @@ import os
 
 import pytest
 
+import services.raw_storage
 from services.raw_storage import DEFAULT_OUTPUT_DIR, save_raw_extractions
 
 
@@ -169,7 +170,7 @@ class TestFailures:
         def broken_replace(source, target):
             raise OSError("disk full")
 
-        monkeypatch.setattr(raw_storage.os, "replace", broken_replace)
+        monkeypatch.setattr(services.raw_storage.os, "replace", broken_replace)
         with pytest.raises(OSError):
             save_raw_extractions([person("a.txt", name="نام جدید")], tmp_path)
         monkeypatch.undo()
