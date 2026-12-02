@@ -4,10 +4,10 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from database_builder import DEFAULT_DB_PATH, build_database
-from extractor import extract
-from parser import parse_folder
-from raw_storage import DEFAULT_OUTPUT_DIR, save_raw_extractions
+from services.database_builder import DEFAULT_DB_PATH, build_database
+from services.entity_extractor import extract
+from services.document_parser import parse_folder
+from services.raw_storage import DEFAULT_OUTPUT_DIR, save_raw_extractions
 
 DEFAULT_CORPUS_DIR = Path(r"D:\python\Practical assessment\corpus")
 
