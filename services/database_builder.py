@@ -10,7 +10,7 @@ import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from raw_storage import DEFAULT_OUTPUT_DIR as DEFAULT_RAW_DIR
+from services.raw_storage import DEFAULT_OUTPUT_DIR as DEFAULT_RAW_DIR
 
 DEFAULT_DB_PATH = DEFAULT_RAW_DIR.parent / "entities.db"
 
