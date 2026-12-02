@@ -1,0 +1,123 @@
+[
+  {
+    "doc": "doc_02.txt",
+    "type": "organization",
+    "name": {
+      "text": "شرکت  کارگزاری توسعه معاملات کیان",
+      "position": 13
+    },
+    "registration_number": {
+      "text": "111128",
+      "position": 75
+    },
+    "national_id": {
+      "text": "10101548510",
+      "position": 94
+    },
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_02.txt",
+    "type": "organization",
+    "name": {
+      "text": "سازمان بورس و اوراق بهادار تصميمات ذيل اتخاذ شد",
+      "position": 298
+    },
+    "registration_number": null,
+    "national_id": {
+      "text": "14005764521",
+      "position": 519
+    },
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_02.txt",
+    "type": "person",
+    "name": {
+      "text": "مونا حاجي علي اصغر",
+      "position": 352
+    },
+    "national_id": {
+      "text": "0066421888",
+      "position": 384
+    },
+    "role": {
+      "text": "رئيس هيات مديره",
+      "position": 402
+    },
+    "appointment_date": {
+      "text": "31/01/1402",
+      "position": 247
+    },
+    "organization": {
+      "text": "سازمان بورس و اوراق بهادار تصميمات ذيل اتخاذ شد",
+      "position": 298
+    },
+    "represented_organization": {
+      "text": "گروه مالي كيان",
+      "position": 479
+    },
+    "multi_company_executive": null,
+    "over_three_companies_non_executive": null
+  },
+  {
+    "doc": "doc_02.txt",
+    "type": "person",
+    "name": {
+      "text": "امير وفايي",
+      "position": 560
+    },
+    "national_id": {
+      "text": "0381928160",
+      "position": 584
+    },
+    "role": {
+      "text": "نايب رييس هيات مديره و مديرعامل",
+      "position": 675
+    },
+    "appointment_date": {
+      "text": "31/01/1402",
+      "position": 247
+    },
+    "organization": {
+      "text": "سازمان بورس و اوراق بهادار تصميمات ذيل اتخاذ شد",
+      "position": 298
+    },
+    "represented_organization": {
+      "text": "گروه مالي گسترش سرمايه كيان",
+      "position": 610
+    },
+    "multi_company_executive": null,
+    "over_three_companies_non_executive": null
+  },
+  {
+    "doc": "doc_02.txt",
+    "type": "organization",
+    "name": {
+      "text": "شركت معتبر",
+      "position": 1059
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_02.txt",
+    "type": "organization",
+    "name": {
+      "text": "شركت معتبر",
+      "position": 1171
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  }
+]

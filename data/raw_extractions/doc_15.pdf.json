@@ -1,0 +1,370 @@
+[
+  {
+    "doc": "doc_15.pdf",
+    "type": "organization",
+    "name": {
+      "text": "شرکت یارانه مس",
+      "position": 630
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_15.pdf",
+    "type": "organization",
+    "name": {
+      "text": "شرکت خدمات فنی و مهندسی کانی مس",
+      "position": 652
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_15.pdf",
+    "type": "organization",
+    "name": {
+      "text": "شرکت خدماتی اطلس مس کویر",
+      "position": 692
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_15.pdf",
+    "type": "organization",
+    "name": {
+      "text": "شرکت خدمات بازرگانی معادن و فلزات غیرآهنی",
+      "position": 725
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_15.pdf",
+    "type": "organization",
+    "name": {
+      "text": "سرمایه گذاری مس سرچشمه",
+      "position": 775
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_15.pdf",
+    "type": "organization",
+    "name": {
+      "text": "موسسه صندوق بازنشستگی شرکت ملی صنایع مس ایران",
+      "position": 815
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_15.pdf",
+    "type": "person",
+    "name": {
+      "text": "محمد اسفندیار",
+      "position": 1023
+    },
+    "national_id": null,
+    "role": {
+      "text": "رییس",
+      "position": 1046
+    },
+    "appointment_date": {
+      "text": "1400/09/21",
+      "position": 384
+    },
+    "organization": {
+      "text": "شرکت سرمایه گذاری آتیه اندیشان مس",
+      "position": 1861
+    },
+    "represented_organization": null,
+    "multi_company_executive": null,
+    "over_three_companies_non_executive": null
+  },
+  {
+    "doc": "doc_15.pdf",
+    "type": "person",
+    "name": {
+      "text": "سلمان منظری توکلی",
+      "position": 1066
+    },
+    "national_id": null,
+    "role": null,
+    "appointment_date": {
+      "text": "1400/09/21",
+      "position": 384
+    },
+    "organization": {
+      "text": "شرکت سرمایه گذاری آتیه اندیشان مس",
+      "position": 1861
+    },
+    "represented_organization": null,
+    "multi_company_executive": null,
+    "over_three_companies_non_executive": null
+  },
+  {
+    "doc": "doc_15.pdf",
+    "type": "person",
+    "name": {
+      "text": "مهرداد رضایی زاده",
+      "position": 1113
+    },
+    "national_id": null,
+    "role": null,
+    "appointment_date": {
+      "text": "1400/09/21",
+      "position": 384
+    },
+    "organization": {
+      "text": "شرکت سرمایه گذاری آتیه اندیشان مس",
+      "position": 1861
+    },
+    "represented_organization": null,
+    "multi_company_executive": null,
+    "over_three_companies_non_executive": null
+  },
+  {
+    "doc": "doc_15.pdf",
+    "type": "person",
+    "name": {
+      "text": "عبداله شیرمحمد پور گرجانی",
+      "position": 1160
+    },
+    "national_id": null,
+    "role": {
+      "text": "منشی",
+      "position": 1195
+    },
+    "appointment_date": {
+      "text": "1400/09/21",
+      "position": 384
+    },
+    "organization": {
+      "text": "شرکت سرمایه گذاری آتیه اندیشان مس",
+      "position": 1861
+    },
+    "represented_organization": null,
+    "multi_company_executive": null,
+    "over_three_companies_non_executive": null
+  },
+  {
+    "doc": "doc_15.pdf",
+    "type": "organization",
+    "name": {
+      "text": "شرکت سرمایه گذاری آتیه اندیشان مس",
+      "position": 1861
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": [
+      {
+        "text": "شرکت یارانه مس",
+        "position": 630
+      },
+      {
+        "text": "شرکت خدمات فنی و مهندسی کانی مس",
+        "position": 652
+      },
+      {
+        "text": "شرکت خدماتی اطلس مس کویر",
+        "position": 692
+      },
+      {
+        "text": "شرکت خدمات بازرگانی معادن و فلزات غیرآهنی",
+        "position": 725
+      },
+      {
+        "text": "سرمایه گذاری مس سرچشمه",
+        "position": 775
+      },
+      {
+        "text": "موسسه صندوق بازنشستگی شرکت ملی صنایع مس ایران",
+        "position": 815
+      }
+    ]
+  },
+  {
+    "doc": "doc_15.pdf",
+    "type": "person",
+    "name": {
+      "text": "محمد اسفندیار",
+      "position": 2230
+    },
+    "national_id": {
+      "text": "6599641504",
+      "position": 2257
+    },
+    "role": {
+      "text": "رئیس",
+      "position": 2338
+    },
+    "appointment_date": {
+      "text": "1400/09/21",
+      "position": 384
+    },
+    "organization": {
+      "text": "شرکت سرمایه گذاری آتیه اندیشان مس",
+      "position": 1861
+    },
+    "represented_organization": {
+      "text": "موسسه صندوق بازنشستگی شرکت ملی صنایع مس ایران",
+      "position": 2283
+    },
+    "multi_company_executive": null,
+    "over_three_companies_non_executive": null
+  },
+  {
+    "doc": "doc_15.pdf",
+    "type": "organization",
+    "name": {
+      "text": "موسسه صندوق بازنشستگی شرکت ملی صنایع مس ایران",
+      "position": 2283
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_15.pdf",
+    "type": "organization",
+    "name": {
+      "text": "شرکت سرمایه گذاری مس سرچشمه",
+      "position": 2414
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_15.pdf",
+    "type": "organization",
+    "name": {
+      "text": "شرکت خدماتی اطلس",
+      "position": 2511
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_15.pdf",
+    "type": "person",
+    "name": {
+      "text": "عبداله شیرمحمدپور گرجانی",
+      "position": 2569
+    },
+    "national_id": {
+      "text": "1461343135",
+      "position": 2607
+    },
+    "role": {
+      "text": "بازرس",
+      "position": 2827
+    },
+    "appointment_date": {
+      "text": "1400/09/21",
+      "position": 384
+    },
+    "organization": {
+      "text": "شرکت سرمایه گذاری آتیه اندیشان مس",
+      "position": 1861
+    },
+    "represented_organization": null,
+    "multi_company_executive": null,
+    "over_three_companies_non_executive": null
+  },
+  {
+    "doc": "doc_15.pdf",
+    "type": "organization",
+    "name": {
+      "text": "سازمان بورس و",
+      "position": 2891
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_15.pdf",
+    "type": "person",
+    "name": {
+      "text": "عبداله شیرمحمد پور گرجانی",
+      "position": 3164
+    },
+    "national_id": {
+      "text": "1461343135",
+      "position": 3203
+    },
+    "role": null,
+    "appointment_date": {
+      "text": "1400/09/21",
+      "position": 384
+    },
+    "organization": {
+      "text": "شرکت سرمایه گذاری آتیه اندیشان مس",
+      "position": 1861
+    },
+    "represented_organization": {
+      "text": "شرکت وکالت و اختیار",
+      "position": 3229
+    },
+    "multi_company_executive": null,
+    "over_three_companies_non_executive": null
+  },
+  {
+    "doc": "doc_15.pdf",
+    "type": "organization",
+    "name": {
+      "text": "شرکت وکالت و اختیار",
+      "position": 3229
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_15.pdf",
+    "type": "organization",
+    "name": {
+      "text": "شرکت خاتمه یافت",
+      "position": 3546
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  }
+]

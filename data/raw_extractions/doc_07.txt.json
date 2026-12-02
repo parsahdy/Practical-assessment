@@ -1,0 +1,79 @@
+[
+  {
+    "doc": "doc_07.txt",
+    "type": "organization",
+    "name": {
+      "text": "شرکت كارگزاری بورس آثل",
+      "position": 13
+    },
+    "registration_number": {
+      "text": "111128",
+      "position": 64
+    },
+    "national_id": {
+      "text": "10101548510",
+      "position": 83
+    },
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_07.txt",
+    "type": "organization",
+    "name": {
+      "text": "سازمان بورس و اوراق بهادار تصميمات ذيل اتخاذ شد",
+      "position": 193
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_07.txt",
+    "type": "organization",
+    "name": {
+      "text": "شركت تعيين شد",
+      "position": 293
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_07.txt",
+    "type": "organization",
+    "name": {
+      "text": "موسسه حسابرسي آرمان راه برد",
+      "position": 375
+    },
+    "registration_number": null,
+    "national_id": {
+      "text": "10100643383",
+      "position": 416
+    },
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_07.txt",
+    "type": "organization",
+    "name": {
+      "text": "موسسه حسابرسي و خدمات مديريت آرمان نوين رسيدگي",
+      "position": 450
+    },
+    "registration_number": null,
+    "national_id": {
+      "text": "10103013428",
+      "position": 510
+    },
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  }
+]

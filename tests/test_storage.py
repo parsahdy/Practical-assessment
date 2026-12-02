@@ -4,7 +4,6 @@ import os
 
 import pytest
 
-import services.raw_storage
 from services.raw_storage import DEFAULT_OUTPUT_DIR, save_raw_extractions
 
 

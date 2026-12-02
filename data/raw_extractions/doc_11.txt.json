@@ -1,0 +1,53 @@
+[
+  {
+    "doc": "doc_11.txt",
+    "type": "organization",
+    "name": {
+      "text": "شرکت  سرمایه گذاری آتیه اندیشان مس",
+      "position": 13
+    },
+    "registration_number": {
+      "text": "242818",
+      "position": 76
+    },
+    "national_id": {
+      "text": "10102835234",
+      "position": 95
+    },
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_11.txt",
+    "type": "organization",
+    "name": {
+      "text": "شركت سرمايه گذاري آتيه انديشان مس",
+      "position": 123
+    },
+    "registration_number": {
+      "text": "242818",
+      "position": 185
+    },
+    "national_id": {
+      "text": "10102835234",
+      "position": 204
+    },
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_11.txt",
+    "type": "organization",
+    "name": {
+      "text": "سازمان بورس و اوراق بهادار تصميمات ذيل اتخاذ شد",
+      "position": 310
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  }
+]

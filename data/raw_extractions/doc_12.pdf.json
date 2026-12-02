@@ -1,0 +1,70 @@
+[
+  {
+    "doc": "doc_12.pdf",
+    "type": "organization",
+    "name": {
+      "text": "ﺷﺮﮐﺖ ﮔﺮوه ﭘﺘﺮوﺷﯿﻤﯽ ﺗﺎﺑﺎن ﻓﺮدا\tﺳﺮﻣﺎﯾﻪ",
+      "position": 6
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": {
+      "text": "ﺗﺎﺑﺎن",
+      "position": 68
+    },
+    "shareholders": []
+  },
+  {
+    "doc": "doc_12.pdf",
+    "type": "organization",
+    "name": {
+      "text": "ﺷﺮﮐﺖ ﭘﺘﺮو ﭘﺎﻻﯾﺶ ﮐﻨﮕﺎن",
+      "position": 439
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_12.pdf",
+    "type": "organization",
+    "name": {
+      "text": "ﺷﺮﮐﺖ ﻣﻠﯽ ﻧﻔﺖ ﮐﺶ اﯾﺮان",
+      "position": 493
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_12.pdf",
+    "type": "organization",
+    "name": {
+      "text": "ﺷﺮﮐﺖ ﭘﺘﺮو ﭘﺎﻻﯾﺶ ﮐﻨﮕﺎن",
+      "position": 577
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_12.pdf",
+    "type": "organization",
+    "name": {
+      "text": "ﺷﺮﮐﺖ ﻣﻠﯽ ﻧﻔﺖ ﮐﺶ اﯾﺮان",
+      "position": 631
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  }
+]

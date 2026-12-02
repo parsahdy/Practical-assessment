@@ -1,0 +1,92 @@
+[
+  {
+    "doc": "doc_18.txt",
+    "type": "organization",
+    "name": {
+      "text": "شرکت  تأمین سرمایه کاردان",
+      "position": 13
+    },
+    "registration_number": {
+      "text": "448271",
+      "position": 67
+    },
+    "national_id": {
+      "text": "14003835315",
+      "position": 86
+    },
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_18.txt",
+    "type": "organization",
+    "name": {
+      "text": "سازمان بورس و اوراق بهادار تصميمات ذيل اتخاذ شد",
+      "position": 197
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_18.txt",
+    "type": "organization",
+    "name": {
+      "text": "شركت براي سال مالي منتهي",
+      "position": 261
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_18.txt",
+    "type": "organization",
+    "name": {
+      "text": "مؤسسه حسابرسي بيات رايان",
+      "position": 342
+    },
+    "registration_number": null,
+    "national_id": {
+      "text": "10100168482",
+      "position": 380
+    },
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_18.txt",
+    "type": "organization",
+    "name": {
+      "text": "مؤسسه حسابرسي آزمون پرداز ايران مشهود",
+      "position": 412
+    },
+    "registration_number": null,
+    "national_id": {
+      "text": "10861687625",
+      "position": 463
+    },
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_18.txt",
+    "type": "organization",
+    "name": {
+      "text": "شركت انتخاب",
+      "position": 595
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  }
+]

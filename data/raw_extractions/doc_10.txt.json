@@ -1,0 +1,81 @@
+[
+  {
+    "doc": "doc_10.txt",
+    "type": "organization",
+    "name": {
+      "text": "شركت كارگزاري بورس اثل",
+      "position": 13
+    },
+    "registration_number": {
+      "text": "111128",
+      "position": 61
+    },
+    "national_id": {
+      "text": "10101548510",
+      "position": 78
+    },
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_10.txt",
+    "type": "organization",
+    "name": {
+      "text": "موسسه حسابرسي هشيار مميز ش م",
+      "position": 234
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_10.txt",
+    "type": "person",
+    "name": {
+      "text": "مظفر شفيعي ك م",
+      "position": 293
+    },
+    "national_id": null,
+    "role": {
+      "text": "بازرس علي البدل",
+      "position": 326
+    },
+    "appointment_date": null,
+    "organization": {
+      "text": "شركت كارگزاري بورس اثل",
+      "position": 13
+    },
+    "represented_organization": null,
+    "multi_company_executive": null,
+    "over_three_companies_non_executive": null
+  },
+  {
+    "doc": "doc_10.txt",
+    "type": "organization",
+    "name": {
+      "text": "شركت براي مدت يك سال مالي انتخاب گرديدند",
+      "position": 342
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_10.txt",
+    "type": "organization",
+    "name": {
+      "text": "شركت تعيين شد",
+      "position": 430
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  }
+]

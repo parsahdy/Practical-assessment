@@ -1,0 +1,246 @@
+[
+  {
+    "doc": "doc_20.txt",
+    "type": "organization",
+    "name": {
+      "text": "شركت سرمايه‌گذاري آتيه انديشان مس",
+      "position": 13
+    },
+    "registration_number": {
+      "text": "242818",
+      "position": 68
+    },
+    "national_id": {
+      "text": "10102835234",
+      "position": 85
+    },
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_20.txt",
+    "type": "organization",
+    "name": {
+      "text": "سازمان بورس و اوراق بهادار تصميمات ذيل اتخاذ شد",
+      "position": 185
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_20.txt",
+    "type": "person",
+    "name": {
+      "text": "محمد جواد شيخ",
+      "position": 287
+    },
+    "national_id": {
+      "text": "0491299230",
+      "position": 307
+    },
+    "role": {
+      "text": "رئيس هيات مديره",
+      "position": 325
+    },
+    "appointment_date": {
+      "text": "5/09/1392",
+      "position": 135
+    },
+    "organization": {
+      "text": "شركت سرمايه‌گذاري آتيه انديشان مس",
+      "position": 13
+    },
+    "represented_organization": {
+      "text": "مؤسسه صندوق بازنشستگي شركت ملي صنايع مس ايران",
+      "position": 356
+    },
+    "multi_company_executive": null,
+    "over_three_companies_non_executive": null
+  },
+  {
+    "doc": "doc_20.txt",
+    "type": "organization",
+    "name": {
+      "text": "مؤسسه صندوق بازنشستگي شركت ملي صنايع مس ايران",
+      "position": 356
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_20.txt",
+    "type": "person",
+    "name": {
+      "text": "آرمان اسدي",
+      "position": 429
+    },
+    "national_id": {
+      "text": "2990637761",
+      "position": 446
+    },
+    "role": {
+      "text": "نايب رئيس و مديرعامل",
+      "position": 464
+    },
+    "appointment_date": {
+      "text": "5/09/1392",
+      "position": 135
+    },
+    "organization": {
+      "text": "شركت سرمايه‌گذاري آتيه انديشان مس",
+      "position": 13
+    },
+    "represented_organization": {
+      "text": "شركت خدمات بازرگاني يارانه مس",
+      "position": 500
+    },
+    "multi_company_executive": null,
+    "over_three_companies_non_executive": null
+  },
+  {
+    "doc": "doc_20.txt",
+    "type": "organization",
+    "name": {
+      "text": "شركت خدمات بازرگاني يارانه مس",
+      "position": 500
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_20.txt",
+    "type": "person",
+    "name": {
+      "text": "محمود خا قاني",
+      "position": 557
+    },
+    "national_id": {
+      "text": "4431448829",
+      "position": 577
+    },
+    "role": {
+      "text": "عضو هيات مديره",
+      "position": 595
+    },
+    "appointment_date": {
+      "text": "5/09/1392",
+      "position": 135
+    },
+    "organization": {
+      "text": "شركت سرمايه‌گذاري آتيه انديشان مس",
+      "position": 13
+    },
+    "represented_organization": {
+      "text": "شركت خدمات بازرگاني معادن و فلزات غير آهني",
+      "position": 622
+    },
+    "multi_company_executive": null,
+    "over_three_companies_non_executive": null
+  },
+  {
+    "doc": "doc_20.txt",
+    "type": "organization",
+    "name": {
+      "text": "شركت خدمات بازرگاني معادن و فلزات غير آهني",
+      "position": 622
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_20.txt",
+    "type": "person",
+    "name": {
+      "text": "فرهاد زماني",
+      "position": 692
+    },
+    "national_id": {
+      "text": "4650360013",
+      "position": 710
+    },
+    "role": {
+      "text": "عضو هيات مديره",
+      "position": 728
+    },
+    "appointment_date": {
+      "text": "5/09/1392",
+      "position": 135
+    },
+    "organization": {
+      "text": "شركت سرمايه‌گذاري آتيه انديشان مس",
+      "position": 13
+    },
+    "represented_organization": {
+      "text": "شركت سرمايه گذاري مس سرچشمه",
+      "position": 755
+    },
+    "multi_company_executive": null,
+    "over_three_companies_non_executive": null
+  },
+  {
+    "doc": "doc_20.txt",
+    "type": "organization",
+    "name": {
+      "text": "شركت سرمايه گذاري مس سرچشمه",
+      "position": 755
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_20.txt",
+    "type": "person",
+    "name": {
+      "text": "منصور سلطاني",
+      "position": 810
+    },
+    "national_id": {
+      "text": "0035385121",
+      "position": 829
+    },
+    "role": {
+      "text": "عضو هيات مديره",
+      "position": 847
+    },
+    "appointment_date": {
+      "text": "5/09/1392",
+      "position": 135
+    },
+    "organization": {
+      "text": "شركت سرمايه‌گذاري آتيه انديشان مس",
+      "position": 13
+    },
+    "represented_organization": null,
+    "multi_company_executive": null,
+    "over_three_companies_non_executive": null
+  },
+  {
+    "doc": "doc_20.txt",
+    "type": "organization",
+    "name": {
+      "text": "شركت مطابق اساسنامه",
+      "position": 978
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  }
+]

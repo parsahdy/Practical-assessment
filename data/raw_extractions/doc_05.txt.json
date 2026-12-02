@@ -1,0 +1,115 @@
+[
+  {
+    "doc": "doc_05.txt",
+    "type": "organization",
+    "name": {
+      "text": "شرکت  نیرو گستران پارمیدا",
+      "position": 13
+    },
+    "registration_number": {
+      "text": "33371",
+      "position": 67
+    },
+    "national_id": {
+      "text": "10380485509",
+      "position": 85
+    },
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_05.txt",
+    "type": "person",
+    "name": {
+      "text": "علي رمضاني خوزستاني",
+      "position": 266
+    },
+    "national_id": {
+      "text": "0064478319",
+      "position": 299
+    },
+    "role": {
+      "text": "مديرعامل و عضو اصلي هيئت مديره",
+      "position": 317
+    },
+    "appointment_date": {
+      "text": "20/10/1401",
+      "position": 229
+    },
+    "organization": {
+      "text": "شرکت  نیرو گستران پارمیدا",
+      "position": 13
+    },
+    "represented_organization": null,
+    "multi_company_executive": null,
+    "over_three_companies_non_executive": null
+  },
+  {
+    "doc": "doc_05.txt",
+    "type": "person",
+    "name": {
+      "text": "حامد مهذب رحيم زاده",
+      "position": 355
+    },
+    "national_id": {
+      "text": "0937902748",
+      "position": 388
+    },
+    "role": {
+      "text": "نايب رئيس هيئت مديره",
+      "position": 406
+    },
+    "appointment_date": {
+      "text": "20/10/1401",
+      "position": 229
+    },
+    "organization": {
+      "text": "شرکت  نیرو گستران پارمیدا",
+      "position": 13
+    },
+    "represented_organization": null,
+    "multi_company_executive": null,
+    "over_three_companies_non_executive": null
+  },
+  {
+    "doc": "doc_05.txt",
+    "type": "person",
+    "name": {
+      "text": "عليرضا سرخوش",
+      "position": 434
+    },
+    "national_id": {
+      "text": "0942010744",
+      "position": 460
+    },
+    "role": {
+      "text": "رئيس هيئت مديره",
+      "position": 478
+    },
+    "appointment_date": {
+      "text": "20/10/1401",
+      "position": 229
+    },
+    "organization": {
+      "text": "شرکت  نیرو گستران پارمیدا",
+      "position": 13
+    },
+    "represented_organization": null,
+    "multi_company_executive": null,
+    "over_three_companies_non_executive": null
+  },
+  {
+    "doc": "doc_05.txt",
+    "type": "organization",
+    "name": {
+      "text": "شركت معتبر خواهد بود",
+      "position": 636
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  }
+]

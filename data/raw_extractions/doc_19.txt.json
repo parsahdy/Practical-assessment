@@ -1,0 +1,99 @@
+[
+  {
+    "doc": "doc_19.txt",
+    "type": "organization",
+    "name": {
+      "text": "شرکت  تأمین سرمایه کاردان",
+      "position": 13
+    },
+    "registration_number": {
+      "text": "448271",
+      "position": 67
+    },
+    "national_id": {
+      "text": "14003835315",
+      "position": 86
+    },
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_19.txt",
+    "type": "organization",
+    "name": {
+      "text": "سازمان بورس و اوراق بهادارتصميمات ذيل اتخاذ شد",
+      "position": 184
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_19.txt",
+    "type": "organization",
+    "name": {
+      "text": "شركت پردازشگران سامان",
+      "position": 274
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_19.txt",
+    "type": "organization",
+    "name": {
+      "text": "بانك تجارت",
+      "position": 363
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_19.txt",
+    "type": "organization",
+    "name": {
+      "text": "شركت سرمايه گذاري ايرانيان",
+      "position": 443
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_19.txt",
+    "type": "organization",
+    "name": {
+      "text": "شركت مهندسين مشاور تجارت",
+      "position": 535
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_19.txt",
+    "type": "organization",
+    "name": {
+      "text": "شركت اعتبارسنجي حافظ سامان ايرانيان",
+      "position": 627
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  }
+]

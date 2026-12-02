@@ -4,7 +4,7 @@ import sqlite3
 
 import pytest
 
-from database_builder import (
+from services.database_builder import (
     _clean_date, _clean_role, _name_key, _organization_id, _person_id, build_database,
 )
 

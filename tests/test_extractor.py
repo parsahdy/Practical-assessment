@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from extractor import extract
+from services.entity_extractor import extract
 
 DOC = "doc_14.pdf"
 

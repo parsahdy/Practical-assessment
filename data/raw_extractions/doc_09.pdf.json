@@ -1,0 +1,57 @@
+[
+  {
+    "doc": "doc_09.pdf",
+    "type": "organization",
+    "name": {
+      "text": "ﺷﺮﮐﺖ ﺗﺄﻣﯿﻦ ﺳﺮﻣﺎﻳﻪ ﮐﺎردان",
+      "position": 56
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": {
+      "text": "ﺗﮑﺎردان",
+      "position": 89
+    },
+    "shareholders": []
+  },
+  {
+    "doc": "doc_09.pdf",
+    "type": "organization",
+    "name": {
+      "text": "ﺷﺮﮐﺖ ﺷﺮﮐﺖ ﻋﻀﻮ ﺻﻼﺣﯿﺖ",
+      "position": 526
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_09.pdf",
+    "type": "organization",
+    "name": {
+      "text": "ﺑﺎﻧﮏ ﺳﺎﻣﺎن\tﺑﺎﻧﮏ ﺳﺎﻣﺎن",
+      "position": 706
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_09.pdf",
+    "type": "organization",
+    "name": {
+      "text": "ﺑﺎﻧﮏ ﺗﺠﺎرت\tﺑﺎﻧﮏ ﺗﺠﺎرت",
+      "position": 841
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  }
+]

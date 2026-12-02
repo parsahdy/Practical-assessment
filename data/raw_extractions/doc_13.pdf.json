@@ -1,0 +1,28 @@
+[
+  {
+    "doc": "doc_13.pdf",
+    "type": "organization",
+    "name": {
+      "text": "شرکت که",
+      "position": 435
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  },
+  {
+    "doc": "doc_13.pdf",
+    "type": "organization",
+    "name": {
+      "text": "شرکت کارگزاري توسعه معاملت کیان",
+      "position": 986
+    },
+    "registration_number": null,
+    "national_id": null,
+    "industry_code": null,
+    "stock_symbol": null,
+    "shareholders": []
+  }
+]
