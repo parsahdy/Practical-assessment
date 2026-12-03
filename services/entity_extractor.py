@@ -328,7 +328,7 @@ def _column_field(header: str) -> str | None:
         return "industry_code"
     if header.startswith("نماد"):
         return "stock_symbol"
-    if "تاریخ" in header and ("جلسه" in header or "انتساب" in header):
+    if "تاریخ" in header and ("جلسه" in header or "انتصاب" in header):
         return "appointment_date"
     if header.startswith("سمت"):
         return "role"
