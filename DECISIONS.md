@@ -385,11 +385,33 @@ The intended behavior is that processing the same input corpus repeatedly produc
 
 ## 7. Database Design
 
-The final database design uses SQLite and contains five tables.
+The database uses SQLite and currently contains six tables.
 
-The schema separates entities, relationships, and source documents.
+The schema separates entities, alternative organization names, relationships, and source documents.
 
-### 7.1 `persons`
+The design also uses primary keys, foreign keys, unique constraints, checks, and indexes to maintain data integrity and support common queries.
+
+### 7.1 `documents`
+
+Stores information about source documents.
+
+| Column | Type | Constraints |
+|---|---|---|
+| document_id | INTEGER | PRIMARY KEY |
+| file_name | TEXT | NOT NULL, UNIQUE |
+| file_type | TEXT | NOT NULL |
+
+**Decisions:**
+
+- `document_id` provides a stable internal identifier for each document.
+- `file_name` is required and unique.
+- `file_type` identifies the document format, such as PDF, DOCX, TXT, or XLSX.
+
+The table is referenced by relationship records through `source_document_id`.
+
+This makes it possible to trace extracted relationships back to the documents from which they originated.
+
+### 7.2 `persons`
 
 Stores individual people.
 
@@ -404,11 +426,11 @@ Stores individual people.
 - `full_name` is not unique because different people may share the same name.
 - `national_id` is nullable because some documents may not provide it.
 - National IDs are stored as TEXT to preserve leading zeros.
-- Corporate positions are not stored directly in this table because a person's role depends on the organization and the relationship being represented.
+- Corporate positions are not stored directly in this table because a person's role depends on the organization and relationship being represented.
 
-### 7.2 `organizations`
+### 7.3 `organizations`
 
-Stores organizations and their identifying information.
+Stores the main identifying information about organizations.
 
 | Column | Type | Constraints |
 |---|---|---|
@@ -426,9 +448,61 @@ Stores organizations and their identifying information.
 - National identifiers are unique when available.
 - Stock symbols are optional.
 
-Shareholder information is not stored as a column in this table. It is represented through a separate organization-to-organization relationship table.
+The `name` column stores the primary name selected for an organization.
 
-### 7.3 `person_organization_relationships`
+Alternative names are stored separately in `organization_names`.
+
+### 7.4 `organization_names`
+
+Stores alternative names and name variations associated with organizations.
+
+| Column | Type | Constraints |
+|---|---|---|
+| organization_id | INTEGER | NOT NULL, FOREIGN KEY |
+| name | TEXT | NOT NULL |
+| Composite primary key | — | PRIMARY KEY (organization_id, name) |
+
+Foreign key reference:
+
+- `organization_id` → `organizations.organization_id`
+
+**Reason for introducing this table:**
+
+An organization may appear under different names or spelling variations across documents.
+
+For example, the same organization might be mentioned as:
+
+- `Arman Technology Company`
+- `Arman Technology`
+- `Arman Co.`
+
+Storing all these names directly as separate organization records could create duplicate entities.
+
+Instead, the main organization is stored once in `organizations`, while its alternative names are stored in `organization_names`.
+
+**Composite primary key:**
+
+The primary key consists of two columns:
+
+`PRIMARY KEY (organization_id, name)`
+
+This means the combination of organization ID and name must be unique.
+
+Consequently:
+
+- The same organization cannot store the same alternative name more than once.
+- Two different organizations can have the same name because their organization IDs differ.
+
+For example, these records can coexist:
+
+| organization_id | name |
+|---|---|
+| 1 | Arman Technology |
+| 2 | Arman Technology |
+
+The database does not decide whether two different names actually belong to the same organization. That decision must be made by the entity-resolution logic before associating alternative names with an organization.
+
+### 7.5 `person_organization_relationships`
 
 Stores relationships between people and organizations.
 
@@ -456,14 +530,71 @@ Foreign key references:
 - `represented_organization_id` identifies the organization represented by the person, when available.
 - `role` describes the person's position.
 - `appointed_date` stores the appointment date when available.
-- `source_document_id` records where the relationship was observed.
+- `source_document_id` records the source document.
 - `source_position` can identify the corresponding location in the parser-produced text.
 
 A person can have multiple roles and relationships with different organizations.
 
-Repeated observations from different documents should not automatically be discarded.
+The table represents a many-to-many relationship between people and organizations.
 
-### 7.4 `organization_organization_relationships`
+#### Unique composite index
+
+The schema defines the following unique index:
+
+```sql
+CREATE UNIQUE INDEX uq_person_organization_relationship
+ON person_organization_relationships
+(
+    person_id,
+    organization_id,
+    role,
+    IFNULL(represented_organization_id, 0),
+    source_document_id
+)
+```
+
+The index serves two purposes:
+
+1. It prevents duplicate relationship records with the same indexed values.
+2. It provides an index structure that can support queries using the leading columns.
+
+A relationship is considered duplicate by this constraint when the person, organization, role, represented organization, and source document are all the same.
+
+The `IFNULL` expression replaces a NULL represented-organization ID with zero for the purpose of the index.
+
+This is necessary because SQLite allows multiple NULL values in a UNIQUE index. Without this expression, otherwise identical records with a NULL represented-organization ID could be inserted more than once.
+
+The use of zero assumes that zero is not a valid organization ID.
+
+This constraint is designed to prevent duplicate observations within the same source document. However, it may also prevent two genuinely separate observations from being stored if all indexed values are identical. This is an important limitation to consider when validating the extraction and database behavior.
+
+#### Supporting indexes
+
+The schema also defines two non-unique indexes:
+
+```sql
+CREATE INDEX idx_por_person
+ON person_organization_relationships(person_id);
+```
+
+This index supports queries that retrieve relationships associated with a particular person.
+
+For example, finding all organizations and roles associated with one person.
+
+```sql
+CREATE INDEX idx_por_organization
+ON person_organization_relationships(organization_id);
+```
+
+This index supports queries that retrieve people associated with a particular organization.
+
+For example, finding all people who hold positions in one company.
+
+These indexes support the two main directions of traversal between people and organizations.
+
+The composite unique index also begins with `person_id`, so it may already support some person-based queries. Whether the separate `idx_por_person` index is necessary should be evaluated against actual query plans and workload rather than assumed.
+
+### 7.6 `organization_organization_relationships`
 
 Stores relationships between organizations.
 
@@ -493,40 +624,110 @@ For example, if Organization A owns shares in Organization B:
 
 The `relationship_type` field identifies the relationship, such as `shareholder`.
 
-This design supports multiple types of relationships between organizations without adding a separate column for every possible relationship.
+This design supports relationships between organizations without adding a separate column for every possible relationship type.
 
-### 7.5 `documents`
+#### Self-relationship constraint
 
-Stores source document information.
+The schema defines:
 
-| Column | Type | Constraints |
-|---|---|---|
-| document_id | INTEGER | PRIMARY KEY |
-| file_name | TEXT | NOT NULL, UNIQUE |
-| file_type | TEXT | NOT NULL |
+```sql
+CHECK (shareholder_organization_id <> investee_organization_id)
+```
 
-The documents table provides a reference for the source of extracted relationships.
+This prevents an organization from being recorded as a shareholder of itself.
 
-It also allows the database to distinguish between observations originating from different files.
+#### Unique constraint
 
-### Relationship cardinalities
+The table also defines:
+
+```sql
+UNIQUE (
+    shareholder_organization_id,
+    investee_organization_id,
+    relationship_type,
+    source_document_id
+)
+```
+
+This prevents the same organization-to-organization relationship from being inserted more than once with the same relationship type and source document.
+
+The same relationship can still be recorded when it appears in a different source document.
+
+However, two separate observations with identical values in the same document cannot both be stored under this constraint.
+
+#### Supporting indexes
+
+The schema defines two non-unique indexes:
+
+```sql
+CREATE INDEX idx_oor_shareholder
+ON organization_organization_relationships(shareholder_organization_id);
+```
+
+This index supports finding the organizations in which a particular organization holds shares.
+
+```sql
+CREATE INDEX idx_oor_investee
+ON organization_organization_relationships(investee_organization_id);
+```
+
+This index supports finding the shareholders of a particular organization.
+
+Both indexes are useful because the relationship can be queried from either direction.
+
+### 7.7 Indexing strategy
+
+The schema uses indexes for both data integrity and query performance.
+
+The explicitly declared indexes are:
+
+| Index | Table | Indexed columns | Purpose |
+|---|---|---|---|
+| `uq_person_organization_relationship` | person_organization_relationships | person_id, organization_id, role, IFNULL(represented_organization_id, 0), source_document_id | Prevent duplicate relationship observations and support lookups using leading columns |
+| `idx_por_person` | person_organization_relationships | person_id | Find relationships belonging to a person |
+| `idx_por_organization` | person_organization_relationships | organization_id | Find people associated with an organization |
+| `idx_oor_shareholder` | organization_organization_relationships | shareholder_organization_id | Find organizations in which a shareholder has a relationship |
+| `idx_oor_investee` | organization_organization_relationships | investee_organization_id | Find shareholders or related organizations for an investee |
+
+In addition, SQLite creates indexes automatically for relevant primary-key and UNIQUE constraints.
+
+These include:
+
+- Primary keys.
+- The composite primary key of `organization_names`.
+- The unique `file_name` constraint in `documents`.
+- The unique `national_id` constraint in `persons`.
+- The unique `national_identifier` constraint in `organizations`.
+- The unique relationship constraint in `organization_organization_relationships`.
+
+Indexes improve certain lookup operations but consume storage and add overhead to INSERT and UPDATE operations.
+
+Their usefulness depends on the actual query patterns and should be evaluated with query-plan inspection when necessary.
+
+### 7.8 Foreign key enforcement
+
+The schema uses foreign keys to maintain relationships between tables.
+
+SQLite requires foreign-key enforcement to be enabled for each database connection:
+
+```sql
+PRAGMA foreign_keys = ON;
+```
+
+Without this setting, foreign-key declarations alone do not guarantee that referenced records exist.
+
+### 7.9 Overall relationship structure
 
 The final schema represents the following relationships:
 
 - Person ↔ Organization: Many-to-Many through `person_organization_relationships`.
-- Organization ↔ Organization: Many-to-Many through `organization_organization_relationships`.
-- Document → Relationship observations: One-to-Many.
+- Organization ↔ Organization: Many-to-Many self-referencing through `organization_organization_relationships`.
+- Organization → Alternative names: One-to-Many through `organization_names`.
+- Document → Relationship observations: One-to-Many through the `source_document_id` foreign keys.
 
-### Database implementation considerations
+The database separates entity identity from relationship observations and source provenance.
 
-- SQLite is sufficient for the assessment.
-- `INTEGER PRIMARY KEY` is used for generated identifiers.
-- IDs and date values are stored as TEXT where appropriate.
-- Foreign key enforcement must be enabled for each SQLite connection using `PRAGMA foreign_keys = ON`.
-- Relationship records should not have restrictive uniqueness constraints that prevent preserving repeated observations from different source documents.
-- Source documents must be inserted before relationship records that reference them.
-
-The schema focuses on the information required by the assessment rather than attempting to model every possible corporate or financial relationship.
+This makes it possible to query organizations and people while retaining information about where their relationships were observed.
 
 ---
 
@@ -538,9 +739,13 @@ Parser tests verify that different file formats can be read and converted into t
 
 Extractor tests verify that relevant entities and relationships can be identified from representative text and table structures.
 
-Tests are updated when extraction behavior changes.
+Database tests verify database construction, constraints, and relationship handling.
 
-The purpose of these tests is to catch regressions and ensure that improvements to one extraction rule do not unintentionally break existing behavior.
+Storage tests verify raw extraction output and file-writing behavior.
+
+Tests are updated when extraction or database behavior changes.
+
+The purpose of these tests is to catch regressions and ensure that improvements to one component do not unintentionally break existing behavior.
 
 Automated tests do not replace manual verification against the original documents.
 
@@ -597,8 +802,11 @@ The current implementation follows these principles:
 6. Keep raw extraction results separate from cleaned SQL data.
 7. Preserve document-level observations instead of prematurely deduplicating them.
 8. Represent people and organizations as separate entities.
-9. Represent corporate relationships through dedicated relationship tables.
-10. Make the pipeline reproducible and idempotent.
-11. Validate extraction results against the original documents.
+9. Store alternative organization names separately from primary organization records.
+10. Represent corporate relationships through dedicated relationship tables.
+11. Use database constraints to protect data integrity.
+12. Use indexes according to relationship lookup patterns.
+13. Make the pipeline reproducible and idempotent.
+14. Validate extraction results against the original documents.
 
 These decisions are specific to the current assessment and may be revisited if the corpus, requirements, or expected scale changes.
