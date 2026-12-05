@@ -85,6 +85,79 @@ The second example also demonstrates that extracted text may contain presentatio
 
 ---
 
+## Initial Manual Validation Report
+
+This section summarizes the first manual review of the extraction output. The review identified recurring false positives, missed entities, incorrect field associations, and limitations in handling tabular data.
+
+### 1. Incorrect Extractions
+
+At least 27 incorrect or malformed organization extractions were identified in the reviewed examples.
+
+The main error patterns were:
+
+- **Generic text extracted as organization names:** Phrases such as "سازمان بورس و اوراق بهادار تصميمات ذيل اتخاذ شد", "شرکت معتبر خواهد بود", and "شرکت مطابق اساسنامه" were incorrectly classified as organizations.
+- **Table headers extracted as organization names:** Examples include "شرکت محل پذیرش تعداد" and "شرکت یا طرح مرتبط".
+- **Concatenated or duplicated cells:** Some PDF table cells were merged into a single organization name. In other cases, the same organization name was extracted twice because it appeared in adjacent columns.
+- **Incomplete organization names:** For example, the organization name in `doc_04.pdf` and `doc_12.pdf` included text from an adjacent cell.
+
+These issues were observed in `doc_01`, `doc_02`, `doc_04`, `doc_05`, `doc_07`, `doc_09`, `doc_10`, `doc_11`, `doc_12`, `doc_13`, `doc_14`, `doc_18`, `doc_19`, and `doc_20`.
+
+### 2. Missing Entities and Attributes
+
+The review also identified several important omissions:
+
+- **People missing from tables:** Names and related information in management tables were not extracted in `doc_05`, `doc_09`, `doc_14`, and `doc_16`. In `doc_19`, several people appointed as board members and their national IDs were also missed.
+- **Incorrect role assignment:** In `doc_15`, people appointed as members of the general assembly's board of directors were assigned company roles, although the document only identified them as meeting officials.
+- **Missing organization identifiers:** Some organization national identifiers were not extracted, particularly when introduced by abbreviations such as "ش م". In `doc_20`, an organization's national identifier was present but remained missing from the output.
+- **Missing person national IDs:** In `doc_10`, the abbreviation "ک م" preceding a person's national ID was not recognized.
+- **Incomplete organization extraction:** In `doc_13`, the company's national identifier and other available attributes were missed, and its name was not fully extracted.
+
+### 3. Relationship Extraction Limitations
+
+An important limitation was discovered in the original relationship model: organization-to-organization relationships had effectively been reduced to shareholding relationships.
+
+However, the documents contain other relationship types, including:
+
+- Main auditor and alternate auditor relationships (`doc_07`, `doc_10`, and `doc_18`).
+- Organizations acting as legal representatives of board members.
+- Shareholder relationships, which were successfully extracted in the reviewed example from `doc_15`.
+
+For example, `doc_07` identifies two auditing institutions as the main and alternate auditors of another company. Their names were extracted, but their roles in relation to that company were not.
+
+This indicates that organization relationships should support different relationship types rather than only shareholding.
+
+### 4. File-Level Review Summary
+
+| File | Main findings |
+|---|---|
+| `doc_01.docx` | Five false-positive organization extractions. |
+| `doc_02.txt` | Incorrect organization name and incorrect organization association for extracted people. |
+| `doc_04.pdf` | Organization name merged with adjacent table content. |
+| `doc_05.txt` | False-positive organization name; CEO information missing from a table. |
+| `doc_07.txt` | False-positive organization names; auditor relationships missing. |
+| `doc_09.pdf` | False-positive organization name, duplicated table-cell values, and missing people from a management table. |
+| `doc_10.txt` | False-positive organization names; organization and person identifiers missed; auditor relationship missing. |
+| `doc_11.txt` | One false-positive organization extraction; the remaining reviewed output was reported as correct. |
+| `doc_12.pdf` | Organization name merged with adjacent table content. |
+| `doc_13.pdf` | Incomplete organization extraction and missing available organization attributes. |
+| `doc_14.pdf` | False-positive and duplicated organization extractions; people in the management table were missed. |
+| `doc_15.pdf` | Meeting officials were assigned company roles incorrectly; shareholder extraction was successful in the reviewed example. |
+| `doc_16.pdf` | CEO information missing from a table. |
+| `doc_18.txt` | False-positive organization names and missing auditor relationships. |
+| `doc_19.txt` | False-positive organization name; several board members and their representative organizations were missed. |
+| `doc_20.txt` | False-positive organization names and a missing organization national identifier. |
+
+### 5. Main Error Categories
+
+The reviewed examples reveal four recurring weaknesses:
+
+1. **Entity recognition:** Generic phrases and table headers are sometimes classified as organization names.
+2. **Table extraction:** Information in PDF and text-based tables is frequently incomplete, duplicated, or incorrectly combined.
+3. **Attribute recognition:** Identifiers introduced by abbreviations are not consistently recognized.
+4. **Relationship modeling:** The current extraction logic does not adequately represent all organization-to-organization relationships or distinguish meeting roles from company positions.
+
+This was an initial manual review, not a complete verification of every extracted record in all 20 documents. The findings above are limited to the files and examples examined in this review.
+
 ## 3. Database Results
 
 The database contains the following records after execution:
