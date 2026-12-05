@@ -242,22 +242,28 @@ def _row_top(row) -> float | None:
 
 
 def _rebuild_header(page, table, first_data: int, width: int) -> list[str] | None:
-    """Read the header cell by cell from word coordinates, ignoring cell borders."""
+    """Read the header word by word: a whole word belongs to one column."""
     columns = _column_bounds(table)
     data_top = _row_top(table.rows[first_data])
     if not columns or len(columns) != width or data_top is None:
         return None
-    top = table.bbox[1]
-    header = []
-    for x0, x1 in columns:
-        def inside(obj, x0=x0, x1=x1):
-            if obj.get("object_type") != "char":
-                return False
-            center_x = (obj["x0"] + obj["x1"]) / 2
-            center_y = (obj["top"] + obj["bottom"]) / 2
-            return x0 <= center_x < x1 and top <= center_y < data_top
 
-        header.append(_cell_text(page.filter(inside).extract_text()))
+    words = page.filter(_in_band(table.bbox[1], data_top)).extract_words()
+    per_column: list[list[dict]] = [[] for _ in columns]
+    for word in words:
+        center = (word["x0"] + word["x1"]) / 2
+        for index, (x0, x1) in enumerate(columns):
+            if x0 <= center < x1:
+                per_column[index].append(word)
+                break
+
+    header = []
+    for column_words in per_column:
+        lines = [
+            _logical_line(" ".join(w["text"] for w in sorted(line, key=lambda w: w["x0"])))
+            for line in _group_lines(column_words)
+        ]
+        header.append(_clean_cell(" ".join(lines)))
     return header if any(header) else None
 
 
