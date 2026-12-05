@@ -1,3 +1,12 @@
+"""Parsers for every supported file type.
+
+Text contract (the extractor relies on it):
+  * a TAB is always a cell boundary (table cell, or a wide gap inside a line)
+  * a NEWLINE is always a row / line / paragraph boundary
+  * `tables` holds the (start, end) span of every cell, so a cell value is
+    text[start:end]
+Nothing is normalized or cleaned here: values stay exactly as in the file.
+"""
 import codecs
 import hashlib
 import re
@@ -10,6 +19,14 @@ Table = tuple[tuple[Span, ...], ...]  # rows -> cells
 
 _UTF16_BOMS = (codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)
 _RTL = re.compile(r"[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]")
+_CELL_BREAKS = re.compile(r"\s*[\r\n\t\v\f]+\s*")
+
+# A horizontal gap wider than this many font sizes separates two cells.
+_GAP_FACTOR = 1.5
+# Words whose vertical centers differ by less than this are on the same line.
+_LINE_TOLERANCE = 3.0
+# A borderless table needs at least this many cells per line.
+_MIN_TABLE_COLUMNS = 3
 
 
 @dataclass(frozen=True)
@@ -17,7 +34,7 @@ class ParsedDocument:
     """The contract between the parser and the rest of the pipeline."""
 
     name: str
-    content_hash: str | None = None  
+    content_hash: str | None = None  # SHA-256 of the raw file bytes
     text: str = ""
     tables: tuple[Table, ...] = ()
     error_code: str | None = None
@@ -32,6 +49,11 @@ class ParseError(Exception):
     def __init__(self, code: str, message: str) -> None:
         super().__init__(message)
         self.code = code
+
+
+def _clean_cell(value: str) -> str:
+    """One cell is one line: inner line breaks and tabs become one space."""
+    return _CELL_BREAKS.sub(" ", value).strip()
 
 
 class _TextBuilder:
@@ -55,6 +77,9 @@ class _TextBuilder:
     def add_table(self, grid: Iterable[Iterable[str]]) -> None:
         rows = []
         for values in grid:
+            values = list(values)
+            if not any(value.strip() for value in values):
+                continue  # empty rows carry nothing
             cells = []
             for number, value in enumerate(values):
                 if number:
@@ -62,7 +87,8 @@ class _TextBuilder:
                 cells.append(self.add(value))
             self.add("\n")
             rows.append(tuple(cells))
-        self._tables.append(tuple(rows))
+        if rows:
+            self._tables.append(tuple(rows))
 
     def build(self) -> tuple[str, tuple[Table, ...]]:
         return "".join(self._parts), tuple(self._tables)
@@ -85,24 +111,167 @@ def _parse_txt(path: Path) -> tuple[str, tuple[Table, ...]]:
 
 # ---------- PDF ----------
 
-def _logical_order(visual: str) -> str:
+def _logical_line(visual: str) -> str:
     """pdfplumber reads glyphs left to right; restore RTL reading order."""
+    if not _RTL.search(visual):
+        return visual
     from bidi.algorithm import get_display
 
-    return "\n".join(
-        get_display(line, base_dir="R") if _RTL.search(line) else line
-        for line in visual.split("\n")
-    )
+    return get_display(visual, base_dir="R")
 
 
-def _pdf_band(page, top: float, bottom: float) -> str:
-    """Text located between two vertical positions of a page."""
-    def inside(obj) -> bool:
+def _cell_text(raw: str | None) -> str:
+    """Text of one table cell in reading order, wrapped lines joined by a space."""
+    lines = (_logical_line(line).strip() for line in (raw or "").split("\n"))
+    return _clean_cell(" ".join(line for line in lines if line))
+
+
+def _in_band(top: float, bottom: float) -> Callable[[dict], bool]:
+    def inside(obj: dict) -> bool:
         if obj.get("object_type") != "char":
             return False
         return top <= (obj["top"] + obj["bottom"]) / 2 < bottom
 
-    return _logical_order(page.filter(inside).extract_text() or "")
+    return inside
+
+
+# -- running text: lines split into cells at wide gaps --
+
+def _group_lines(words: list[dict]) -> list[list[dict]]:
+    lines: list[dict] = []
+    for word in sorted(words, key=lambda w: (w["top"], w["x0"])):
+        center = (word["top"] + word["bottom"]) / 2
+        if lines and abs(center - lines[-1]["center"]) <= _LINE_TOLERANCE:
+            line = lines[-1]
+            line["words"].append(word)
+            line["center"] += (center - line["center"]) / len(line["words"])
+        else:
+            lines.append({"center": center, "words": [word]})
+    return [line["words"] for line in lines]
+
+
+def _split_cells(words: list[dict]) -> list[list[dict]]:
+    """Split one visual line (left to right) where the gap is very wide."""
+    words = sorted(words, key=lambda w: w["x0"])
+    groups = [[words[0]]]
+    for previous, word in zip(words, words[1:]):
+        size = max(previous.get("size") or 10, word.get("size") or 10)
+        if word["x0"] - previous["x1"] > _GAP_FACTOR * size:
+            groups.append([word])
+        else:
+            groups[-1].append(word)
+    return groups
+
+
+def _band_lines(page, top: float, bottom: float) -> list[list[tuple[float, float, str]]]:
+    """Lines of a page band. A line is a list of (x0, x1, text) cells in reading order."""
+    words = page.filter(_in_band(top, bottom)).extract_words(extra_attrs=["size"])
+    lines = []
+    for line_words in _group_lines(words):
+        cells = []
+        for group in _split_cells(line_words):
+            visual = " ".join(word["text"] for word in group)
+            text = _clean_cell(_logical_line(visual))
+            if text:
+                cells.append((group[0]["x0"], max(w["x1"] for w in group), text))
+        if any(_RTL.search(text) for _, _, text in cells):
+            cells.reverse()  # rightmost cell is read first
+        if cells:
+            lines.append(cells)
+    return lines
+
+
+def _same_columns(upper: list, lower: list) -> bool:
+    return len(upper) == len(lower) and all(
+        a[0] < b[1] and b[0] < a[1] for a, b in zip(upper, lower)
+    )
+
+
+def _table_run_end(lines: list, start: int) -> int:
+    """End of the run of aligned multi-cell lines that begins at `start`."""
+    if len(lines[start]) < _MIN_TABLE_COLUMNS:
+        return start + 1
+    end = start + 1
+    while end < len(lines) and _same_columns(lines[end - 1], lines[end]):
+        end += 1
+    return end
+
+
+def _add_band(builder: _TextBuilder, page, top: float, bottom: float) -> None:
+    lines = _band_lines(page, top, bottom)
+    index = 0
+    while index < len(lines):
+        end = _table_run_end(lines, index)
+        if end - index >= 2:  # borderless table
+            builder.add_table([[text for _, _, text in line] for line in lines[index:end]])
+        else:
+            end = index + 1
+            builder.add_line("\t".join(text for _, _, text in lines[index]))
+        index = end
+
+
+# -- ruled tables --
+
+def _first_data_row(raw: list[list]) -> int | None:
+    """Index of the first row that is mostly filled (header rows are sparse)."""
+    width = max((len(row) for row in raw), default=0)
+    needed = max(2, (width + 1) // 2)
+    for number, row in enumerate(raw):
+        if sum(1 for cell in row if (cell or "").strip()) >= needed:
+            return number
+    return None
+
+
+def _header_is_jammed(rows: list[list]) -> bool:
+    """A multi-line header squeezed into a few cells (merged header cells)."""
+    return any((cell or "").count("\n") >= 2 for row in rows for cell in row)
+
+
+def _column_bounds(table) -> list[tuple[float, float]] | None:
+    """x-ranges of the columns, taken from the last row that has every cell."""
+    for row in reversed(table.rows):
+        cells = list(row.cells)
+        if cells and all(cell is not None for cell in cells):
+            return [(cell[0], cell[2]) for cell in cells]
+    return None
+
+
+def _row_top(row) -> float | None:
+    tops = [cell[1] for cell in row.cells if cell is not None]
+    return min(tops) if tops else None
+
+
+def _rebuild_header(page, table, first_data: int, width: int) -> list[str] | None:
+    """Read the header cell by cell from word coordinates, ignoring cell borders."""
+    columns = _column_bounds(table)
+    data_top = _row_top(table.rows[first_data])
+    if not columns or len(columns) != width or data_top is None:
+        return None
+    top = table.bbox[1]
+    header = []
+    for x0, x1 in columns:
+        def inside(obj, x0=x0, x1=x1):
+            if obj.get("object_type") != "char":
+                return False
+            center_x = (obj["x0"] + obj["x1"]) / 2
+            center_y = (obj["top"] + obj["bottom"]) / 2
+            return x0 <= center_x < x1 and top <= center_y < data_top
+
+        header.append(_cell_text(page.filter(inside).extract_text()))
+    return header if any(header) else None
+
+
+def _pdf_table_grid(page, table) -> list[list[str]]:
+    raw = table.extract()
+    grid = [[_cell_text(cell) for cell in row] for row in raw]
+    first_data = _first_data_row(raw)
+    if first_data and _header_is_jammed(raw[:first_data]):
+        header = _rebuild_header(page, table, first_data, max(len(r) for r in raw))
+        if header:
+            grid = [header] + grid[first_data:]
+    if any(_RTL.search(cell) for row in grid for cell in row):
+        grid = [row[::-1] for row in grid]  # right-to-left columns
+    return grid
 
 
 def _parse_pdf(path: Path) -> tuple[str, tuple[Table, ...]]:
@@ -114,20 +283,10 @@ def _parse_pdf(path: Path) -> tuple[str, tuple[Table, ...]]:
             top = float("-inf")
             for table in sorted(page.find_tables(), key=lambda t: t.bbox[1]):
                 _, table_top, _, table_bottom = table.bbox
-                before = _pdf_band(page, top, table_top)
-                if before:
-                    builder.add_line(before)
-                grid = [
-                    [_logical_order(cell or "") for cell in row]
-                    for row in table.extract()
-                ]
-                if any(_RTL.search(cell) for row in grid for cell in row):
-                    grid = [row[::-1] for row in grid]  # right-to-left columns
-                builder.add_table(grid)
+                _add_band(builder, page, top, table_top)
+                builder.add_table(_pdf_table_grid(page, table))
                 top = max(top, table_bottom)
-            after = _pdf_band(page, top, float("inf"))
-            if after:
-                builder.add_line(after)
+            _add_band(builder, page, top, float("inf"))
     return builder.build()
 
 
@@ -160,14 +319,14 @@ def _docx_grid(table) -> list[list[str]]:
                 values.append("")  # merged cell: keep columns aligned
                 continue
             seen.add(cell._tc)
-            values.append(_flatten(_docx_blocks(cell._tc, cell)))
+            values.append(_clean_cell(_flatten(_docx_blocks(cell._tc, cell))))
         grid.append(values)
     return grid
 
 
 def _flatten(blocks: Iterable[str | list[list[str]]]) -> str:
     return "\n".join(
-        block if isinstance(block, str) else "\n".join("\t".join(r) for r in block)
+        block if isinstance(block, str) else "\n".join(" ".join(r) for r in block)
         for block in blocks
     )
 
@@ -196,6 +355,22 @@ def _parse_docx(path: Path) -> tuple[str, tuple[Table, ...]]:
 
 # ---------- XLSX ----------
 
+def _xlsx_value(value) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, float) and value.is_integer():
+        return str(int(value))  # 300000000.0 -> 300000000
+    return _clean_cell(str(value))
+
+
+def _xlsx_rows(sheet) -> Iterator[list[str]]:
+    for row in sheet.iter_rows(values_only=True):
+        values = [_xlsx_value(value) for value in row]
+        while values and not values[-1]:
+            values.pop()  # trailing empty cells carry nothing
+        yield values
+
+
 def _parse_xlsx(path: Path) -> tuple[str, tuple[Table, ...]]:
     from openpyxl import load_workbook
 
@@ -203,10 +378,7 @@ def _parse_xlsx(path: Path) -> tuple[str, tuple[Table, ...]]:
     try:
         builder = _TextBuilder()
         for sheet in workbook.worksheets:
-            builder.add_table(
-                ["" if value is None else str(value) for value in row]
-                for row in sheet.iter_rows(values_only=True)
-            )
+            builder.add_table(_xlsx_rows(sheet))
         return builder.build()
     finally:
         workbook.close()
