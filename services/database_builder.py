@@ -10,9 +10,14 @@ import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from services.raw_storage import DEFAULT_OUTPUT_DIR as DEFAULT_RAW_DIR
+from raw_storage import DEFAULT_OUTPUT_DIR as DEFAULT_RAW_DIR
 
 DEFAULT_DB_PATH = DEFAULT_RAW_DIR.parent / "entities.db"
+
+# Relation kinds the extractor can produce.
+#   shareholder: source holds shares of target
+#   inspector / auditor: source inspects / audits target
+RELATION_KINDS = ("shareholder", "inspector", "auditor")
 
 # ---------- schema ----------
 
@@ -65,21 +70,27 @@ _SCHEMA = (
         source_document_id)""",
     "CREATE INDEX idx_por_person ON person_organization_relationships(person_id)",
     "CREATE INDEX idx_por_organization ON person_organization_relationships(organization_id)",
+    # source = the organization that holds the shares or performs the duty,
+    # target = the organization the shares belong to or the duty is done for.
     """CREATE TABLE organization_organization_relationships (
-        relationship_id             INTEGER PRIMARY KEY,
-        shareholder_organization_id INTEGER NOT NULL REFERENCES organizations(organization_id),
-        investee_organization_id    INTEGER NOT NULL REFERENCES organizations(organization_id),
-        relationship_type           TEXT NOT NULL,
-        source_document_id          INTEGER NOT NULL REFERENCES documents(document_id),
-        source_position             INTEGER,
-        CHECK (shareholder_organization_id <> investee_organization_id),
-        UNIQUE (shareholder_organization_id, investee_organization_id,
-                relationship_type, source_document_id)
+        relationship_id        INTEGER PRIMARY KEY,
+        source_organization_id INTEGER NOT NULL REFERENCES organizations(organization_id),
+        target_organization_id INTEGER NOT NULL REFERENCES organizations(organization_id),
+        relationship_type      TEXT NOT NULL
+            CHECK (relationship_type IN ('shareholder', 'inspector', 'auditor')),
+        role                   TEXT,
+        source_document_id     INTEGER NOT NULL REFERENCES documents(document_id),
+        source_position        INTEGER,
+        CHECK (source_organization_id <> target_organization_id)
     )""",
-    """CREATE INDEX idx_oor_shareholder
-       ON organization_organization_relationships(shareholder_organization_id)""",
-    """CREATE INDEX idx_oor_investee
-       ON organization_organization_relationships(investee_organization_id)""",
+    """CREATE UNIQUE INDEX uq_organization_relationship
+       ON organization_organization_relationships
+       (source_organization_id, target_organization_id, relationship_type,
+        IFNULL(role, ''), source_document_id)""",
+    """CREATE INDEX idx_oor_source
+       ON organization_organization_relationships(source_organization_id)""",
+    """CREATE INDEX idx_oor_target
+       ON organization_organization_relationships(target_organization_id)""",
 )
 
 # ---------- cleaning ----------
@@ -90,10 +101,16 @@ _LETTER_MAP = str.maketrans({
 })
 _DIGIT_MAP = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
 _MARKS = re.compile(r"[\u0640\u064B-\u065F\u0670\u200E\u200F\u202A-\u202E\u2066-\u2069]")
-_ROLE_FIXES = {"رییس": "رئیس", "نائب": "نایب", "هیات": "هیئت"}
-_ROLE_FIX = re.compile(r"(?<!\w)(?:رییس|نائب|هیات)(?!\w)")
+_ROLE_FIXES = (  # spelling variants of the same role
+    (re.compile(r"(?<!\w)رییس(?!\w)"), "رئیس"),
+    (re.compile(r"(?<!\w)نائب(?!\w)"), "نایب"),
+    (re.compile(r"(?<!\w)هیات(?!\w)"), "هیئت"),
+    (re.compile(r"(?<!\w)نظار(?!\w)"), "ناظر"),
+    (re.compile(r"(?<!\w)مدیر\s+عامل(?!\w)"), "مدیرعامل"),
+)
 _DATE_YMD = re.compile(r"(\d{4})\s*/\s*(\d{1,2})\s*/\s*(\d{1,2})")
 _DATE_DMY = re.compile(r"(\d{1,2})\s*/\s*(\d{1,2})\s*/\s*(\d{4})")
+_ORG_FORM = re.compile(r"\(?\s*(?:سهامی\s+(?:خاص|عام)|با\s+مسئولیت\s+محدود)\s*\)?")
 
 
 def _clean_text(value: str) -> str:
@@ -107,6 +124,19 @@ def _name_key(value: str) -> str:
     """Comparison key: equal for all spellings of the same name."""
     text = _clean_text(value).replace("\u200c", " ")
     return " ".join(text.split()).casefold().strip(" .،,:;-–()")
+
+
+def _person_key(value: str) -> str:
+    """People: spaces are ignored ("شیرمحمد پور" == "شیرمحمدپور")."""
+    return _name_key(value).replace(" ", "")
+
+
+def _org_key(value: str) -> str:
+    """Organizations: the legal form and a leading "شرکت" do not identify a company."""
+    text = " ".join(_ORG_FORM.sub(" ", _name_key(value)).split())
+    if text.startswith("شرکت "):
+        text = text[len("شرکت "):]
+    return text.strip(" .،,:;-–()")
 
 
 def _collapse(value: str) -> str:
@@ -132,7 +162,9 @@ def _organization_id(value: str | None) -> str | None:
 def _clean_role(value: str | None) -> str | None:
     if not value:
         return None
-    text = _ROLE_FIX.sub(lambda m: _ROLE_FIXES[m.group()], _clean_text(value))
+    text = _clean_text(value)
+    for pattern, replacement in _ROLE_FIXES:
+        text = pattern.sub(replacement, text)
     return text or None
 
 
@@ -182,8 +214,18 @@ class _People:
 
     def get(self, raw_name: str, national_id: str | None) -> Person:
         """Find the person (by national code, else by name) or create one."""
-        key = _name_key(raw_name)
-        person = self.by_id.get(national_id) if national_id else self.by_name.get(key)
+        key = _person_key(raw_name)
+        person = self.by_id.get(national_id) if national_id else None
+        if person is None:
+            candidate = self.by_name.get(key)
+            # the same name with another national code is another person
+            if candidate is not None and (
+                not national_id or candidate.national_id in (None, national_id)
+            ):
+                person = candidate
+                if national_id and candidate.national_id is None:
+                    candidate.national_id = national_id
+                    self.by_id[national_id] = candidate
         if person is None:
             person = Person(len(self.items) + 1, _clean_text(raw_name), national_id)
             self.items.append(person)
@@ -203,8 +245,18 @@ class _Organizations:
     def get(self, raw_name: str, national_id: str | None = None,
             **fields: str | None) -> Organization:
         """Find the organization (by national ID, else by name) or create one."""
-        key = _name_key(raw_name)
-        org = self.by_id.get(national_id) if national_id else self.by_name.get(key)
+        key = _org_key(raw_name)
+        org = self.by_id.get(national_id) if national_id else None
+        if org is None:
+            candidate = self.by_name.get(key)
+            # the same name with another national ID is another organization
+            if candidate is not None and (
+                not national_id or candidate.national_identifier in (None, national_id)
+            ):
+                org = candidate
+                if national_id and candidate.national_identifier is None:
+                    candidate.national_identifier = national_id
+                    self.by_id[national_id] = candidate
         if org is None:
             org = Organization(
                 len(self.items) + 1, _clean_text(raw_name), national_identifier=national_id
@@ -241,16 +293,35 @@ class _Model:
     skipped: list[dict]
 
 
-def _text(record: dict, key: str) -> str | None:
-    value = record.get(key)
+def _value_text(value) -> str | None:
     text = value.get("text") if isinstance(value, dict) else None
     return text if isinstance(text, str) and text.strip() else None
 
 
-def _position(record: dict, key: str) -> int | None:
-    value = record.get(key)
+def _value_position(value) -> int | None:
     position = value.get("position") if isinstance(value, dict) else None
     return position if type(position) is int else None
+
+
+def _text(record: dict, key: str) -> str | None:
+    return _value_text(record.get(key))
+
+
+def _position(record: dict, key: str) -> int | None:
+    return _value_position(record.get(key))
+
+
+def _relations_of(record: dict) -> list[tuple[str, dict | None, dict, dict | None]]:
+    """(kind, role value, other organization value, other's national ID value)."""
+    found = []
+    for item in record.get("relations") or []:
+        if not isinstance(item, dict) or item.get("kind") not in RELATION_KINDS:
+            continue
+        found.append((item["kind"], item.get("role"), item.get("organization"),
+                      item.get("national_id")))
+    for holder in record.get("shareholders") or []:  # raw files from older runs
+        found.append(("shareholder", None, holder, None))
+    return found
 
 
 def _build_model(raw: dict[str, list[dict]]) -> _Model:
@@ -330,24 +401,22 @@ def _build_model(raw: dict[str, list[dict]]) -> _Model:
         elif row["appointed_date"] is None:
             row["appointed_date"] = date  # keep the first date that is known
 
-    # 4) organization -> organization relationships (shareholders)
+    # 4) organization -> organization relationships (shareholder, inspector, auditor)
     organization_rows: dict[tuple, int | None] = {}
     for doc, record in org_records:
-        investee = organizations.get(
+        target = organizations.get(
             _text(record, "name"), _organization_id(_text(record, "national_id"))
         )
-        for holder_value in record.get("shareholders") or []:
-            holder_name = holder_value.get("text") if isinstance(holder_value, dict) else None
-            if not holder_name or not holder_name.strip():
+        for kind, role_value, other, other_id in _relations_of(record):
+            other_name = _value_text(other)
+            if other_name is None:
                 continue
-            holder = organizations.get(holder_name)
-            if holder is investee:
+            source = organizations.get(other_name, _organization_id(_value_text(other_id)))
+            if source is target:
                 continue
-            key = (holder.id, investee.id, "shareholder", document_id(doc))
-            organization_rows.setdefault(
-                key, holder_value.get("position")
-                if type(holder_value.get("position")) is int else None
-            )
+            role = _clean_role(_value_text(role_value)) or ""
+            key = (source.id, target.id, kind, role, document_id(doc))
+            organization_rows.setdefault(key, _value_position(other))
 
     return _Model(documents, people, organizations, person_rows, organization_rows, skipped)
 
@@ -420,10 +489,10 @@ def _write(db_path: Path, model: _Model) -> None:
                 ],
             )
             connection.executemany(
-                "INSERT INTO organization_organization_relationships VALUES (?, ?, ?, ?, ?, ?)",
+                "INSERT INTO organization_organization_relationships VALUES (?, ?, ?, ?, ?, ?, ?)",
                 [
-                    (number, holder, investee, kind, document, position)
-                    for number, ((holder, investee, kind, document), position)
+                    (number, source, target, kind, role or None, document, position)
+                    for number, ((source, target, kind, role, document), position)
                     in enumerate(model.organization_rows.items(), start=1)
                 ],
             )
