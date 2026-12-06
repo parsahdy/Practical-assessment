@@ -11,7 +11,7 @@ running it twice gives the same database.
 | organizations | identity only: name, registration number, industry code, national ID, stock symbol | one row per company |
 | organization_names | every spelling of an organization's name | the same company is written differently across documents |
 | person_organization_relationships | who, which role, at which organization, on what date, representing which organization, according to which document and position | answers "who is connected to whom" |
-| organization_organization_relationships | shareholder -> investee, with the type | company-to-company ownership |
+| organization_organization_relationships | source holds shares of / audits / inspects target; relationship_type and role say which.
 
 Cleaning rules: Arabic and Persian letter variants and digits are unified;
 organizations are keyed on their 11-digit national ID, people on their 10-digit
